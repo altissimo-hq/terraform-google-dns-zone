@@ -2,6 +2,26 @@
 
 This module creates a Google Cloud DNS Managed Zone and resources records, including A records, CNAMES, MX records and TXT records.
 
+Zones are public by default. For a private zone, set `zone_visibility = "private"` and list the VPC networks that can resolve it:
+
+```hcl
+module "internal_zone" {
+  source  = "altissimo-hq/dns-zone/google"
+  version = "~> 1.1"
+
+  project_id       = "my-project"
+  dns_name         = "internal.example.com."
+  zone_visibility  = "private"
+  private_networks = ["projects/my-project/global/networks/default"]
+
+  a_records = {
+    db = { rrdatas = ["10.0.0.5"] }
+  }
+}
+```
+
+DNSSEC (`dnssec_state`) applies to public zones only; it is ignored for private ones.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -46,12 +66,13 @@ No modules.
 | <a name="input_force_destroy"></a> [force\_destroy](#input\_force\_destroy) | Set this true to delete all records in the zone. | `string` | `false` | no |
 | <a name="input_mx_records"></a> [mx\_records](#input\_mx\_records) | Google Cloud DNS MX Records | <pre>map(object({<br/>    rrdatas = list(string)<br/>    ttl     = optional(number)<br/>  }))</pre> | `{}` | no |
 | <a name="input_ns_records"></a> [ns\_records](#input\_ns\_records) | Google Cloud DNS NS Records | <pre>map(object({<br/>    rrdatas = list(string)<br/>    ttl     = optional(number)<br/>  }))</pre> | `{}` | no |
+| <a name="input_private_networks"></a> [private\_networks](#input\_private\_networks) | VPC networks that can see a private zone (self links or ids, ex. 'projects/my-project/global/networks/default'). Required when zone\_visibility is private. | `list(string)` | `[]` | no |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Google Cloud Project for Cloud DNS Managed Zone | `string` | n/a | yes |
 | <a name="input_txt_records"></a> [txt\_records](#input\_txt\_records) | Google Cloud DNS TXT Records | <pre>map(object({<br/>    rrdatas = list(string)<br/>    ttl     = optional(number)<br/>  }))</pre> | `{}` | no |
 | <a name="input_zone_description"></a> [zone\_description](#input\_zone\_description) | Cloud DNS Zone Description | `string` | `null` | no |
 | <a name="input_zone_labels"></a> [zone\_labels](#input\_zone\_labels) | Cloud DNS Zone Labels Map | `map(string)` | `null` | no |
 | <a name="input_zone_name"></a> [zone\_name](#input\_zone\_name) | Cloud DNS Zone Name | `string` | `null` | no |
-| <a name="input_zone_visibility"></a> [zone\_visibility](#input\_zone\_visibility) | Cloud DNS Zone Visibility | `string` | `"public"` | no |
+| <a name="input_zone_visibility"></a> [zone\_visibility](#input\_zone\_visibility) | Cloud DNS Zone Visibility (public or private). A private zone needs at least one network in private\_networks, and DNSSEC applies to public zones only. | `string` | `"public"` | no |
 
 ## Outputs
 

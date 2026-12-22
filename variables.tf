@@ -66,6 +66,12 @@ variable "ns_records" {
   default = {}
 }
 
+variable "private_networks" {
+  description = "VPC networks that can see a private zone (self links or ids, ex. 'projects/my-project/global/networks/default'). Required when zone_visibility is private."
+  type        = list(string)
+  default     = []
+}
+
 variable "project_id" {
   description = "Google Cloud Project for Cloud DNS Managed Zone"
   type        = string
@@ -99,7 +105,12 @@ variable "zone_name" {
 }
 
 variable "zone_visibility" {
-  description = "Cloud DNS Zone Visibility"
+  description = "Cloud DNS Zone Visibility (public or private). A private zone needs at least one network in private_networks, and DNSSEC applies to public zones only."
   type        = string
   default     = "public"
+
+  validation {
+    condition     = contains(["public", "private"], var.zone_visibility)
+    error_message = "zone_visibility must be public or private."
+  }
 }

@@ -3,15 +3,40 @@ resource "google_dns_managed_zone" "zone" {
   name        = var.zone_name == null ? replace(trim(var.dns_name, "."), ".", "-") : var.zone_name
   dns_name    = var.dns_name
   description = var.zone_description
-  dnssec_config {
-    state = var.dnssec_state
+  visibility  = var.zone_visibility
+
+  dynamic "dnssec_config" {
+    for_each = var.zone_visibility == "public" ? [1] : []
+    content {
+      state = var.dnssec_state
+    }
   }
+
+  dynamic "private_visibility_config" {
+    for_each = var.zone_visibility == "private" ? [1] : []
+    content {
+      dynamic "networks" {
+        for_each = var.private_networks
+        content {
+          network_url = networks.value
+        }
+      }
+    }
+  }
+
   force_destroy = var.force_destroy
   labels        = var.zone_labels
+
+  lifecycle {
+    precondition {
+      condition     = var.zone_visibility == "public" || length(var.private_networks) > 0
+      error_message = "A private zone needs at least one network in private_networks."
+    }
+  }
 }
 
 data "google_dns_keys" "zone" {
-  count        = google_dns_managed_zone.zone.dnssec_config[0].state == "on" ? 1 : 0
+  count        = var.zone_visibility == "public" && var.dnssec_state == "on" ? 1 : 0
   managed_zone = google_dns_managed_zone.zone.id
 }
 
