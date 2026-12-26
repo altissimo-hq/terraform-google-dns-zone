@@ -1,5 +1,5 @@
 variable "a_records" {
-  description = "Google Cloud DNS A Records"
+  description = "A records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -8,7 +8,7 @@ variable "a_records" {
 }
 
 variable "aaaa_records" {
-  description = "Google Cloud DNS AAAA Records"
+  description = "AAAA records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -17,7 +17,7 @@ variable "aaaa_records" {
 }
 
 variable "cname_records" {
-  description = "Google Cloud DNS CNAME Records"
+  description = "CNAME records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -37,19 +37,24 @@ variable "dns_name" {
 }
 
 variable "dnssec_state" {
-  description = "DNSSEC config (off, on, or transfer)"
+  description = "DNSSEC config (off, on, or transfer). Public zones only."
   type        = string
   default     = "off"
+
+  validation {
+    condition     = contains(["off", "on", "transfer"], var.dnssec_state)
+    error_message = "dnssec_state must be off, on or transfer."
+  }
 }
 
 variable "force_destroy" {
-  description = "Set this true to delete all records in the zone."
-  type        = string
+  description = "Set to true to let Terraform delete the zone even when it still holds records made outside Terraform."
+  type        = bool
   default     = false
 }
 
 variable "mx_records" {
-  description = "Google Cloud DNS MX Records"
+  description = "MX records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -58,7 +63,7 @@ variable "mx_records" {
 }
 
 variable "ns_records" {
-  description = "Google Cloud DNS NS Records"
+  description = "NS records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -78,7 +83,7 @@ variable "project_id" {
 }
 
 variable "txt_records" {
-  description = "Google Cloud DNS TXT Records"
+  description = "TXT records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -99,7 +104,7 @@ variable "zone_labels" {
 }
 
 variable "zone_name" {
-  description = "Cloud DNS Zone Name"
+  description = "Cloud DNS zone name (defaults to dns_name without the trailing dot, with dots replaced by dashes: example.com. becomes example-com)"
   type        = string
   default     = null
 }
