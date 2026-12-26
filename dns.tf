@@ -96,6 +96,6 @@ resource "google_dns_record_set" "txt_records" {
   managed_zone = google_dns_managed_zone.zone.name
   project      = google_dns_managed_zone.zone.project
   type         = "TXT"
-  ttl          = coalesce(each.value.ttl, var.default_ttl, 300)
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
   rrdatas      = each.value.rrdatas
 }
