@@ -17,7 +17,7 @@ variable "aaaa_records" {
 }
 
 variable "cname_records" {
-  description = "CNAME records, keyed by name relative to the zone (@ for the apex, www for www.<dns_name>)"
+  description = "CNAME records, keyed by name relative to the zone (e.g. www for www.<dns_name>; apex CNAME records are not supported by DNS)"
   type = map(object({
     rrdatas = list(string)
     ttl     = optional(number)
@@ -34,6 +34,11 @@ variable "default_ttl" {
 variable "dns_name" {
   description = "DNS Name (ex. 'example.com.')"
   type        = string
+
+  validation {
+    condition     = endswith(var.dns_name, ".")
+    error_message = "dns_name must end with a trailing dot (e.g. \"example.com.\")."
+  }
 }
 
 variable "dnssec_state" {
