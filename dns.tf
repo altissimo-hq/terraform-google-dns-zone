@@ -60,12 +60,79 @@ resource "google_dns_record_set" "aaaa_records" {
   rrdatas      = each.value.rrdatas
 }
 
+resource "google_dns_record_set" "alias_records" {
+  for_each     = var.alias_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "ALIAS"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+
+  lifecycle {
+    precondition {
+      condition     = var.zone_visibility == "public"
+      error_message = "ALIAS records are supported in public Cloud DNS zones only."
+    }
+  }
+}
+
+resource "google_dns_record_set" "caa_records" {
+  for_each     = var.caa_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "CAA"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
 resource "google_dns_record_set" "cname_records" {
   for_each     = var.cname_records
   name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
   managed_zone = google_dns_managed_zone.zone.name
   project      = google_dns_managed_zone.zone.project
   type         = "CNAME"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "dnskey_records" {
+  for_each     = var.dnskey_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "DNSKEY"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "ds_records" {
+  for_each     = var.ds_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "DS"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "https_records" {
+  for_each     = var.https_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "HTTPS"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "ipseckey_records" {
+  for_each     = var.ipseckey_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "IPSECKEY"
   ttl          = coalesce(each.value.ttl, var.default_ttl)
   rrdatas      = each.value.rrdatas
 }
@@ -80,12 +147,82 @@ resource "google_dns_record_set" "mx_records" {
   rrdatas      = each.value.rrdatas
 }
 
+resource "google_dns_record_set" "naptr_records" {
+  for_each     = var.naptr_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "NAPTR"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
 resource "google_dns_record_set" "ns_records" {
   for_each     = var.ns_records
   name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
   managed_zone = google_dns_managed_zone.zone.name
   project      = google_dns_managed_zone.zone.project
   type         = "NS"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "ptr_records" {
+  for_each     = var.ptr_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "PTR"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "spf_records" {
+  for_each     = var.spf_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "SPF"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "srv_records" {
+  for_each     = var.srv_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "SRV"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "sshfp_records" {
+  for_each     = var.sshfp_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "SSHFP"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "svcb_records" {
+  for_each     = var.svcb_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "SVCB"
+  ttl          = coalesce(each.value.ttl, var.default_ttl)
+  rrdatas      = each.value.rrdatas
+}
+
+resource "google_dns_record_set" "tlsa_records" {
+  for_each     = var.tlsa_records
+  name         = each.key == "@" ? var.dns_name : "${each.key}.${var.dns_name}"
+  managed_zone = google_dns_managed_zone.zone.name
+  project      = google_dns_managed_zone.zone.project
+  type         = "TLSA"
   ttl          = coalesce(each.value.ttl, var.default_ttl)
   rrdatas      = each.value.rrdatas
 }
